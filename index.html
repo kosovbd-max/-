@@ -8,26 +8,26 @@
 </head>
 <body>
 <header><div class="logo">⚡ ДропМания</div><div class="balance-box"><span id="balance">100</span> 💰</div></header>
-<div class="nav-tabs">
-  <button class="tab-btn active" onclick="switchTab('cases',this)">🎁 Кейсы</button>
-  <button class="tab-btn" onclick="switchTab('clicker',this)">👆 Заработок</button>
-  <button class="tab-btn" onclick="switchTab('inventory',this)">🎒 Инвентарь (<span id="inv-count">0</span>)</button>
-</div>
 <div class="container">
   <div id="tab-cases" class="screen active">
-    <div class="cases-row">
-      <div id="box-orange" class="case-box c-orange selected" onclick="selectCase('orange')">
-        <div class="c-name">Апельсиновый</div>
-        <div class="c-art"><svg width="68" height="68" viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#ff8c00" stroke="#ffd27d" stroke-width="5"/><ellipse cx="38" cy="40" rx="10" ry="6" transform="rotate(-30 38 40)" fill="rgba(255,255,255,.45)"/><path d="M50 16 Q56 4 68 8 Q62 20 50 16 Z" fill="#22c55e"/></svg></div>
-        <div class="c-tag">250 💰</div>
+    <div class="cases-grid">
+      <div id="card-orange" class="gift-card active-card" onclick="previewCase('orange')">
+        <div class="gift-art-box art-orange">
+          <svg width="82" height="82" viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#ff8c00" stroke="#ffd27d" stroke-width="4"/><ellipse cx="38" cy="40" rx="10" ry="6" transform="rotate(-30 38 40)" fill="rgba(255,255,255,.45)"/><path d="M50 16 Q56 4 68 8 Q62 20 50 16 Z" fill="#22c55e"/><rect x="48" y="10" width="4" height="8" fill="#654321"/></svg>
+        </div>
+        <div class="gift-title">Апельсиновый</div>
+        <div class="gift-sub">17 предметов</div>
+        <button id="btn-orange" class="gift-buy-btn" onclick="event.stopPropagation();openCase('orange')">💰 250</button>
       </div>
-      <div id="box-gpu" class="case-box c-gpu" onclick="selectCase('gpu')">
-        <div class="c-name">Видеокарты</div>
-        <div class="c-art"><svg width="68" height="68" viewBox="0 0 100 100"><rect x="10" y="26" width="80" height="48" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="5"/><circle cx="34" cy="50" r="13" fill="#022c22" stroke="#34d399" stroke-width="3"/><circle cx="66" cy="50" r="13" fill="#022c22" stroke="#34d399" stroke-width="3"/><rect x="18" y="74" width="44" height="6" fill="#fde047"/></svg></div>
-        <div class="c-tag">100 💰</div>
+      <div id="card-gpu" class="gift-card" onclick="previewCase('gpu')">
+        <div class="gift-art-box art-gpu">
+          <svg width="82" height="82" viewBox="0 0 100 100"><rect x="10" y="26" width="80" height="48" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="4"/><circle cx="34" cy="50" r="13" fill="#022c22" stroke="#34d399" stroke-width="3"/><circle cx="66" cy="50" r="13" fill="#022c22" stroke="#34d399" stroke-width="3"/><rect x="18" y="74" width="44" height="6" fill="#fde047"/></svg>
+        </div>
+        <div class="gift-title">Видеокарты</div>
+        <div class="gift-sub">14 предметов</div>
+        <button id="btn-gpu" class="gift-buy-btn" onclick="event.stopPropagation();openCase('gpu')">💰 100</button>
       </div>
     </div>
-    <button id="open-case-btn" class="open-btn" onclick="startSpin()">Открыть за 250 💰</button>
     <div id="roulette-box" class="roulette-wrapper"><div class="roulette-pointer"></div><div id="roulette-track" class="roulette-track"></div></div>
     <div id="case-contents" class="items-grid"></div>
   </div>
@@ -44,6 +44,11 @@
     <div id="empty-inv" style="color:#6488c7;margin-top:30px;text-align:center;font-size:14px">Инвентарь пуст.<br>Открой любой кейс!</div>
   </div>
 </div>
+<nav class="bottom-dock">
+  <button class="dock-btn active" onclick="switchTab('cases',this)">🎁 Магазин</button>
+  <button class="dock-btn" onclick="switchTab('clicker',this)">👆 Кликер</button>
+  <button class="dock-btn" onclick="switchTab('inventory',this)">🎒 Инвентарь (<span id="inv-count">0</span>)</button>
+</nav>
 <div id="win-modal" class="modal-overlay">
   <div class="modal-box">
     <div id="win-rarity" class="item-rarity" style="display:inline-block">РЕДКОСТЬ</div>
@@ -106,6 +111,3 @@ const CASES={
     {name:'Красный мандарин',price:200,rarity:'uncommon',rName:'Необычный',weight:6,icon:'red'},
     {name:'3 мандарина',price:240,rarity:'uncommon',rName:'Необычный',weight:5,icon:'three'},
     {name:'Апельсин квадрат',price:250,rarity:'uncommon',rName:'Необычный',weight:4,icon:'square'},
-    {name:'Деревянный апельсин',price:260,rarity:'uncommon',rName:'Необычный',weight:3.5,icon:'wood'},
-    {name:'Каменный апельсин',price:270,rarity:'uncommon',rName:'Необычный',weight:2.5,icon:'stone'},
-    {name:'Прыгающий мандарин',price:300,rarity:'rare',rName:'Редкий',weight:4,icon:'jumping'},
