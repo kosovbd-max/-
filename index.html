@@ -1,121 +1,416 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ДропМания</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><div class="logo">⚡ ДропМания</div><div class="balance-box"><span id="balance">100</span> 💰</div></header>
-<div class="container">
-  <div id="tab-cases" class="screen active">
-    <div id="shop-view" class="cases-grid">
-      <div class="gift-card card-glow-orange" onclick="enterCase('orange')">
-        <div class="gift-art-box art-orange">
-          <svg width="82" height="82" viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#ff8c00" stroke="#ffd27d" stroke-width="4"/><ellipse cx="38" cy="40" rx="10" ry="6" transform="rotate(-30 38 40)" fill="rgba(255,255,255,.45)"/><path d="M50 16 Q56 4 68 8 Q62 20 50 16 Z" fill="#22c55e"/><rect x="48" y="10" width="4" height="8" fill="#654321"/></svg>
-        </div>
-        <div class="gift-title">Апельсиновый</div>
-        <div class="gift-sub">17 предметов</div>
-        <button class="gift-buy-btn">💰 250</button>
-      </div>
-      <div class="gift-card card-glow-gpu" onclick="enterCase('gpu')">
-        <div class="gift-art-box art-gpu">
-          <svg width="82" height="82" viewBox="0 0 100 100"><rect x="10" y="26" width="80" height="48" rx="8" fill="#064e3b" stroke="#6ee7b7" stroke-width="4"/><circle cx="34" cy="50" r="13" fill="#022c22" stroke="#34d399" stroke-width="3"/><circle cx="66" cy="50" r="13" fill="#022c22" stroke="#34d399" stroke-width="3"/><rect x="18" y="74" width="44" height="6" fill="#fde047"/></svg>
-        </div>
-        <div class="gift-title">Видеокарты</div>
-        <div class="gift-sub">14 предметов</div>
-        <button class="gift-buy-btn">💰 100</button>
-      </div>
-    </div>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Дроп Мания</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg-dark: #06142e;
+      --bg-card: #0c2249;
+      --bg-card-hover: #122e61;
+      --blue-accent: #2563eb;
+      --blue-light: #38bdf8;
+      --gold: #fbbf24;
+      --text-main: #ffffff;
+      --text-muted: #93c5fd;
+    }
 
-    <div id="case-detail-view" style="display:none;flex-direction:column;width:100%">
-      <div class="so2-top">
-        <button class="back-btn" onclick="exitCase()">← Назад к кейсам</button>
-      </div>
-      <div id="so2-box" class="so2-showcase so2-orange">
-        <div id="so2-title" class="so2-title">АПЕЛЬСИНОВЫЙ</div>
-        <div id="so2-art" class="so2-art"></div>
-        <button id="so2-spin-btn" class="so2-open-btn" onclick="spinCurrentCase()">Открыть кейс</button>
-      </div>
-      <div id="roulette-box" class="roulette-wrapper"><div class="roulette-pointer"></div><div id="roulette-track" class="roulette-track"></div></div>
-      <div id="case-contents" class="items-grid"></div>
-    </div>
-  </div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-  <div id="tab-clicker" class="screen">
-    <div class="clicker-area">
-      <h2 style="margin:0 0 6px;color:#7cc4ff;font-size:19px">Выжми апельсин!</h2>
-      <p style="margin:0;font-size:13px;color:#a5c4f7">Нажимай на апельсин (+5 💰 за клик)</p>
-      <div class="big-orange-btn" onclick="earnMoney()"><svg width="95" height="95" viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#ff7300"/><path d="M50 16 Q58 2 72 8 Q64 22 50 16 Z" fill="#22c55e"/></svg></div>
-    </div>
-  </div>
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 95px;
+      position: relative;
+    }
 
-  <div id="tab-inventory" class="screen">
-    <div class="inv-header"><div style="font-size:14px;font-weight:800;color:#8cd0ff">Твои предметы:</div><button class="sell-all-btn" onclick="sellAll()">Продать всё</button></div>
-    <div id="inventory-grid" class="items-grid"></div>
-    <div id="empty-inv" style="color:#6488c7;margin-top:30px;text-align:center;font-size:14px">Инвентарь пуст.<br>Открой любой кейс!</div>
-  </div>
-</div>
+    /* Узоры грозы на фоне */
+    .lightning-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://w3.org d='M45 10 L25 75 L55 75 L35 140 L95 60 L60 60 L85 10 Z' fill='none' stroke='%2360a5fa' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M135 40 L120 85 L142 85 L128 130 L168 75 L145 75 L162 40 Z' fill='none' stroke='%2393c5fd' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
 
-<nav class="bottom-dock">
-  <button class="dock-btn active" onclick="switchTab('cases',this)">🎁 Магазин</button>
-  <button class="dock-btn" onclick="switchTab('clicker',this)">👆 Кликер</button>
-  <button class="dock-btn" onclick="switchTab('inventory',this)">🎒 Инвентарь (<span id="inv-count">0</span>)</button>
-</nav>
+    .glow-orb {
+      position: fixed;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(6, 20, 46, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
 
-<div id="win-modal" class="modal-overlay">
-  <div class="modal-box">
-    <div id="win-rarity" class="item-rarity" style="display:inline-block">РЕДКОСТЬ</div>
-    <div id="win-icon" style="margin:12px auto;width:76px;height:76px;display:flex;align-items:center;justify-content:center"></div>
-    <div id="win-name" style="font-size:18px;font-weight:900;margin-bottom:5px">Предмет</div>
-    <div style="font-size:15px;color:#fde047;font-weight:900">Цена: <span id="win-price">0</span> 💰</div>
-    <div class="modal-actions"><button class="modal-btn btn-keep" onclick="closeModal()">В инвентарь</button><button class="modal-btn btn-sell" onclick="sellWonItem()">Продать</button></div>
-  </div>
-</div>
+    /* Шапка */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(6, 20, 46, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+    }
 
-<script>
-function gSVG(b,f,n,a){
-  let c=n===1?`<circle cx="50" cy="50" r="15" fill="#111" stroke="${f}" stroke-width="3"/>`:n===2?`<circle cx="34" cy="50" r="13" fill="#111" stroke="${f}" stroke-width="3"/><circle cx="66" cy="50" r="13" fill="#111" stroke="${f}" stroke-width="3"/>`:`<circle cx="27" cy="50" r="10" fill="#111" stroke="${f}" stroke-width="2.5"/><circle cx="50" cy="50" r="10" fill="#111" stroke="${f}" stroke-width="2.5"/><circle cx="73" cy="50" r="10" fill="#111" stroke="${f}" stroke-width="2.5"/>`;
-  return `<rect x="10" y="26" width="80" height="48" rx="7" fill="${b}" stroke="${a}" stroke-width="3"/><rect x="18" y="74" width="44" height="6" fill="#eab308"/>${c}`;
-}
-function getSVG(t){
-  const s={
-    rotten:'<circle cx="50" cy="52" r="38" fill="#6b7028"/><circle cx="38" cy="45" r="12" fill="#3f4719"/>',
-    mud:'<circle cx="50" cy="52" r="35" fill="#e67e00"/><path d="M18 60 Q35 45 50 62 Q68 48 83 62 A35 35 0 0 1 18 60 Z" fill="#4a2e16"/>',
-    mandarin:'<ellipse cx="50" cy="54" rx="36" ry="32" fill="#ff8800"/><path d="M50 22 Q56 10 66 14 Q60 24 50 22 Z" fill="#22c55e"/>',
-    peeled:'<ellipse cx="50" cy="52" rx="34" ry="30" fill="#ffb84d"/><path d="M50 22 L50 82 M26 32 Q50 52 26 72 M74 32 Q50 52 74 72" stroke="#fff3d6" stroke-width="3" fill="none"/>',
-    banana:'<path d="M22 25 Q18 75 78 78 Q55 62 38 22 Z" fill="#ff8c00"/><rect x="20" y="18" width="6" height="8" rx="2" fill="#5c3a18"/>',
-    hairy:'<circle cx="50" cy="58" r="32" fill="#ff8800"/><path d="M32 30 Q25 10 38 26 M44 26 Q42 5 50 25 M56 26 Q62 5 60 27 M68 30 Q78 12 66 32" stroke="#222" stroke-width="4" fill="none"/>',
-    red:'<ellipse cx="50" cy="54" rx="36" ry="32" fill="#dc2626"/><path d="M50 22 Q56 10 66 14 Q60 24 50 22 Z" fill="#16a34a"/>',
-    three:'<circle cx="34" cy="64" r="22" fill="#ff7b00"/><circle cx="66" cy="64" r="22" fill="#ff8c00"/><circle cx="50" cy="38" r="22" fill="#ffa200"/>',
-    square:'<rect x="20" y="24" width="60" height="60" rx="8" fill="#ff8800" stroke="#ffb74d" stroke-width="3"/><path d="M50 24 Q58 10 68 15 Q60 24 50 24 Z" fill="#22c55e"/>',
-    wood:'<circle cx="50" cy="52" r="36" fill="#8b5a2b" stroke="#5c3a18" stroke-width="3"/><path d="M25 42 Q50 36 75 44 M22 58 Q50 64 78 56" stroke="#5c3a18" stroke-width="2.5" fill="none"/>',
-    stone:'<polygon points="50,16 82,34 86,68 54,86 20,72 18,36" fill="#78716c" stroke="#44403c" stroke-width="3"/>',
-    jumping:'<ellipse cx="50" cy="54" rx="34" ry="30" fill="#ff9500"/><circle cx="40" cy="48" r="3.5" fill="#111"/><circle cx="60" cy="48" r="3.5" fill="#111"/><path d="M43 58 Q50 66 57 58" stroke="#111" stroke-width="3" fill="none"/>',
-    dark:'<circle cx="50" cy="52" r="37" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/><circle cx="38" cy="44" r="4" fill="#a855f7"/><circle cx="62" cy="44" r="4" fill="#a855f7"/>',
-    garland:'<ellipse cx="50" cy="54" rx="35" ry="31" fill="#ff8c00"/><path d="M18 45 Q50 65 82 45 M22 65 Q50 82 78 65" stroke="#14532d" stroke-width="3" fill="none"/><circle cx="28" cy="51" r="4.5" fill="#ff2a2a"/><circle cx="50" cy="55" r="4.5" fill="#38bdf8"/><circle cx="72" cy="51" r="4.5" fill="#4ade80"/><circle cx="38" cy="71" r="4.5" fill="#facc15"/><circle cx="62" cy="71" r="4.5" fill="#e879f9"/>',
-    gold:'<circle cx="50" cy="52" r="37" fill="#eab308" stroke="#fef9c3" stroke-width="3"/><path d="M30 35 L42 35 M36 29 L36 41" stroke="#fff" stroke-width="3"/>',
-    diamond:'<polygon points="50,15 80,35 80,68 50,88 20,68 20,35" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>',
-    nekita:'<circle cx="50" cy="52" r="38" fill="#ff6a00" stroke="#ff0055" stroke-width="4"/><rect x="14" y="40" width="72" height="24" rx="6" fill="#091533" stroke="#00d2ff" stroke-width="2"/><text x="50" y="56" font-size="14" font-weight="900" fill="#fff" text-anchor="middle">НЕКИТА</text>',
-    g_dead:gSVG('#3f3f46','#71717a',1,'#52525b')+'<path d="M25 22 Q32 10 26 4 M65 22 Q72 10 66 4" stroke="#a1a1aa" stroke-width="3" fill="none"/>',
-    g_210:gSVG('#1e293b','#64748b',1,'#475569'),
-    g_550:gSVG('#1e3a8a','#38bdf8',1,'#60a5fa'),
-    g_580:gSVG('#7f1d1d','#f87171',2,'#ef4444'),
-    g_750:gSVG('#065f46','#34d399',2,'#10b981'),
-    g_1050:gSVG('#1f2937','#22c55e',2,'#4ade80'),
-    g_1060:gSVG('#111827','#10b981',2,'#6ee7b7'),
-    g_1660:gSVG('#1e1b4b','#818cf8',2,'#6366f1'),
-    g_2060:gSVG('#0f172a','#38bdf8',2,'#00d2ff'),
-    g_3060:gSVG('#172554','#60a5fa',3,'#3b82f6'),
-    g_4070:gSVG('#3b0764','#e879f9',3,'#c084fc'),
-    g_4080:gSVG('#4c0519','#fb7185',3,'#f43f5e'),
-    g_4090:gSVG('#422006','#facc15',3,'#fde047'),
-    g_5090:gSVG('#090d16','#00ffcc',3,'#ff00aa')
-  };
-  const cls=t==='jumping'?' class="anim-jump"':(t==='garland'?' class="anim-garland"':(t==='g_5090'?' class="anim-rgb"':''));
-  return `<svg${cls} width="48" height="48" viewBox="0 0 100 100">${s[t]}</svg>`;
-}
-const CASES={
-  orange:{title:'Апельсиновый кейс',price:250,cls:'so2-orange',art:'<svg width="95" height="95" viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#ff8c00" stroke="#ffd27d" stroke-width="4"/><ellipse cx="38" cy="40" rx="10" ry="6" transform="rotate(-30 38 40)" fill="rgba(255,255,255,.45)"/><path d="M50 16 Q56 4 68 8 Q62 20 50 16 Z" fill="#22c55e"/><rect x="48" y="10" width="4" height="8" fill="#654321"/></svg>',items:[
-    {name:'Гнилой апельсин',price:5,rarity:'common',rName:'Обычный',weight:16,icon:'rotten'},
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-bolt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      border-radius: 10px;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+      font-size: 18px;
+    }
+
+    .balance-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 38, 82, 0.95);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      padding: 5px 6px 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .star-icon {
+      color: var(--gold);
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+    }
+
+    .add-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .add-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Контейнер экранов */
+    main {
+      position: relative;
+      z-index: 1;
+      padding: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Сетка карточек в стиле Telegram Gifts */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .gift-card {
+      background: linear-gradient(180deg, rgba(16, 44, 94, 0.92) 0%, rgba(10, 29, 64, 0.96) 100%);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+
+    .gift-card:active {
+      transform: scale(0.98);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 13px;
+      background: rgba(6, 20, 46, 0.65);
+      padding: 3px 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .card-art {
+      height: 112px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      margin-bottom: 10px;
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.22) 0%, rgba(6, 20, 46, 0.45) 100%);
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-supply {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #38bdf8);
+      border-radius: 99px;
+    }
+
+    .price-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(37, 99, 235, 0.35);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .price-btn:hover {
+      background: rgba(37, 99, 235, 0.55);
+    }
+
+    /* Модальное окно открытия кейса */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 26, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #0e2857 0%, #071736 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 26px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .roulette-window {
+      position: relative;
+      width: 100%;
+      height: 130px;
+      background: #051026;
+      border-radius: 18px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .roulette-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+
+    .roulette-track {
+      display: flex;
+      height: 100%;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .roulette-item {
+      flex: 0 0 110px;
+      height: 110px;
+      margin: 0 5px;
+      border-radius: 14px;
+      background: #0d2552;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .roulette-item span.emoji {
+      font-size: 40px;
+      margin-bottom: 4px;
+    }
+
+    .roulette-item span.name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e0f2fe;
+      max-width: 98px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drops-preview {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mini-drop {
+      flex: 0 0 78px;
+      background: rgba(6, 20, 46, 0.7);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Кликер / Фарм */
+    .farm-box {
+      background: linear-gradient(180deg, rgba(16, 44, 94, 0.9), rgba(10, 29, 64, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 24px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .thunder-tap {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 20px auto;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8);
+      border: 4px solid rgba(251, 191, 36, 0.7);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
